@@ -8,27 +8,29 @@
   <link rel="stylesheet" href="css/custom.css">
 </head>
 <body>
-  <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
+  <nav class="navbar navbar-expand-lg sticky-top">
     <div class="container">
       <a class="navbar-brand" href="index.html">
         <img src="images/cat.svg" alt="Котик" width="32" height="32" class="me-2">
         Котопланер
       </a>
+      <a href="index.html" class="btn btn-outline-primary btn-sm">К выбору команды</a>
     </div>
   </nav>
 
   <main class="container py-5">
-    <div id="team-header"></div>
+    <div id="team-header" class="mb-4"></div>
 
-    <h2 class="mt-4">Участники</h2>
-    <div id="members-list" class="row g-3"></div>
-
-    <h2 class="mt-4">Задачи</h2>
-    <div id="tasks-list" class="row g-3"></div>
-
-    <div class="mt-4">
-      <a href="create-task.html" class="btn btn-primary">Создать задачу</a>
+    <div class="section-title">
+      <h2 class="h4 mb-0">Участники</h2>
     </div>
+    <div id="members-list" class="row g-3 mb-5"></div>
+
+    <div class="section-title">
+      <h2 class="h4 mb-0">Задачи</h2>
+      <a href="create-task.html" class="btn btn-primary btn-sm">+ Создать задачу</a>
+    </div>
+    <div id="tasks-list" class="row g-3"></div>
   </main>
 
   <script src="js/storage.js"></script>
