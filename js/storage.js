@@ -1,16 +1,17 @@
-const STORAGE_TEAM = 'team_planner_team';
-const STORAGE_TASKS = 'team_planner_tasks';
+const STORAGE_TEAMS = 'tp_teams';
+const STORAGE_TASKS = 'tp_tasks';
+const STORAGE_ACTIVE = 'tp_active_team';
 
-function loadTeam() {
+function loadTeams() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_TEAM)) || { name: '', members: [] };
+    return JSON.parse(localStorage.getItem(STORAGE_TEAMS)) || [];
   } catch {
-    return { name: '', members: [] };
+    return [];
   }
 }
 
-function saveTeam(team) {
-  localStorage.setItem(STORAGE_TEAM, JSON.stringify(team));
+function saveTeams(teams) {
+  localStorage.setItem(STORAGE_TEAMS, JSON.stringify(teams));
 }
 
 function loadTasks() {
@@ -23,4 +24,17 @@ function loadTasks() {
 
 function saveTasks(tasks) {
   localStorage.setItem(STORAGE_TASKS, JSON.stringify(tasks));
+}
+
+function getActiveTeamId() {
+  return localStorage.getItem(STORAGE_ACTIVE);
+}
+
+function setActiveTeamId(id) {
+  localStorage.setItem(STORAGE_ACTIVE, id);
+}
+
+function getActiveTeam() {
+  const id = getActiveTeamId();
+  return loadTeams().find((t) => String(t.id) === String(id)) || null;
 }
