@@ -10,9 +10,9 @@
   <header class="header">
     <div class="container header__inner">
       <h1 class="logo">
-  <img src="images/cat.svg" alt="Котик Котопланера" width="40" height="40" class="logo__img">
-  Котопланер
-</h1>
+        <img src="images/cat.svg" alt="Котик Котопланера" width="40" height="40" class="logo__img">
+        Котопланер
+      </h1>
       <nav class="nav">
         <a href="#team" class="nav__link">Команда</a>
         <a href="#members" class="nav__link">Участники</a>
@@ -42,8 +42,23 @@
         <label for="member-role">Роль</label>
         <input id="member-role" name="member-role" type="text" placeholder="Разработчик" required>
 
-        <label for="member-skills">Навыки (через запятую)</label>
-        <input id="member-skills" name="member-skills" type="text" placeholder="HTML, CSS, JS" required>
+        <fieldset class="skills-field">
+          <legend>Навыки</legend>
+
+          <div class="skills-add">
+            <input id="skill-name" type="text" placeholder="Например, JavaScript">
+            <select id="skill-level" aria-label="Уровень навыка">
+              <option value="1">1 — новичок</option>
+              <option value="2">2 — базово</option>
+              <option value="3" selected>3 — уверенно</option>
+              <option value="4">4 — хорошо</option>
+              <option value="5">5 — эксперт</option>
+            </select>
+            <button type="button" class="btn btn--secondary" id="add-skill-btn">+ Добавить навык</button>
+          </div>
+
+          <ul id="pending-skills" class="list list--compact"></ul>
+        </fieldset>
 
         <button type="submit" class="btn">Добавить участника</button>
       </form>
