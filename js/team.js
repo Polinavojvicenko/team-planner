@@ -1,140 +1,164 @@
-let pendingSkills = [];
+function renderTeamsList() {
+  const container = document.getElementById('teams-list');
+  if (!container) return;
 
-function renderPendingSkills() {
-  const list = document.getElementById('pending-skills');
-  if (!list) return;
-  list.textContent = '';
+  const teams = loadTeams();
+  container.textContent = '';
 
-  pendingSkills.forEach((skill, index) => {
-    const li = document.createElement('li');
-
-    const text = document.createElement('span');
-    text.textContent = `${skill.name} — уровень ${skill.level}`;
-
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.classList.add('btn', 'btn--secondary');
-    remove.textContent = '✕';
-    remove.addEventListener('click', () => {
-      pendingSkills.splice(index, 1);
-      renderPendingSkills();
-    });
-
-    li.append(text, remove);
-    list.append(li);
-  });
-}
-
-function renderTeam(team) {
-  const info = document.getElementById('team-info');
-  if (!info) return;
-  if (!team.name) {
-    info.textContent = 'Команда ещё не создана.';
-    return;
-  }
-  info.textContent = `Команда: ${team.name}. Участников: ${team.members.length}.`;
-}
-
-function renderMembers(team) {
-  const list = document.getElementById('members-list');
-  if (!list) return;
-  list.textContent = '';
-
-  if (!team.members.length) {
-    const li = document.createElement('li');
-    li.textContent = 'Пока нет участников.';
-    li.classList.add('empty');
-    list.append(li);
+  if (!teams.length) {
+    const empty = document.createElement('p');
+    empty.classList.add('text-muted');
+    empty.textContent = 'Команд пока нет. Создайте первую!';
+    container.append(empty);
     return;
   }
 
-  team.members.forEach((member) => {
-    const li = document.createElement('li');
+  teams.forEach((team) => {
+    const col = document.createElement('div');
+    col.className = 'col-12 col-md-6 col-lg-4';
 
-    const name = document.createElement('strong');
-    name.textContent = member.name;
-    li.append(name);
+    const card = document.createElement('div');
+    card.className = 'card h-100 p-3';
 
-    const role = document.createElement('span');
-    role.classList.add('badge');
-    role.textContent = member.role;
-    li.append(role);
+    const title = document.createElement('h3');
+    title.className = 'h5';
+    title.textContent = team.name;
 
-    member.skills.forEach((skill) => {
-      const badge = document.createElement('span');
-      badge.classList.add('badge');
-      badge.textContent = `${skill.name} (ур. ${skill.level})`;
-      li.append(badge);
-    });
+    const project = document.createElement('p');
+    project.className = 'mb-1';
+    project.textContent = `Проект: ${team.project}`;
 
-    list.append(li);
+    const desc = document.createElement('p');
+    desc.className = 'text-muted';
+    desc.textContent = team.description || 'Без описания';
+
+    const btn = document.createElement('a');
+    btn.className = 'btn btn-primary mt-auto';
+    btn.href = 'team.html';
+    btn.textContent = 'Открыть';
+    btn.addEventListener('click', () => setActiveTeamId(team.id));
+
+    card.append(title, project, desc, btn);
+    col.append(card);
+    container.append(col);
   });
 }
 
-function initTeam() {
-  const team = loadTeam();
-  const teamForm = document.getElementById('team-form');
-  const memberForm = document.getElementById('member-form');
-  const teamName = document.getElementById('team-name');
-  const addSkillBtn = document.getElementById('add-skill-btn');
+function initCreateTeam() {
+  const form = document.getElementById('create-team-form');
+  if (!form) return;
 
-  if (teamName) teamName.value = team.name;
+  const membersBuilder = document.getElementById('members-builder');
+  const addMemberBtn = document.getElementById('add-member-btn');
 
-  renderTeam(team);
-  renderMembers(team);
+  function addMemberBlock() {
+    const block = document.createElement('div');
+    block.className = 'border rounded p-3 mb-3';
 
-  if (addSkillBtn) {
-    addSkillBtn.addEventListener('click', () => {
-      const nameInput = document.getElementById('skill-name');
-      const levelSelect = document.getElementById('skill-level');
+    block.innerHTML = `
+      <div class="row g-2">
+        <div class="col-12 col-md-6">
+          <input class="form-control member-name" placeholder="Имя" required>
+        </div>
+        <div class="col-12 col-md-6">
+          <input class="form-control member-role" placeholder="Роль" required>
+        </div>
+        <div class="col-12 col-md-6">
+          <input class="form-control member-skill-name" placeholder="Навык">
+        </div>
+        <div class="col-12 col-md-3">
+          <select class="form-select member-skill-level">
+            <option value="1">1 — новичок</option>
+            <option value="2">2 — базово</option>
+            <option value="3" selected>3 — уверенно</option>
+            <option value="4">4 — хорошо</option>
+            <option value="5">5 — эксперт</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-3">
+          <button type="button" class="btn btn-outline-primary add-skill">+ навык</button>
+        </div>
+      </div>
+      <ul class="list-unstyled mt-2 skills-list"></ul>
+    `;
 
+    const skillsList = block.querySelector('.skills-list');
+    const skillBtn = block.querySelector('.add-skill');
+
+    skillBtn.addEventListener('click', () => {
+      const nameInput = block.querySelector('.member-skill-name');
+      const levelSelect = block.querySelector('.member-skill-level');
       const name = nameInput.value.trim();
-      const level = Number(levelSelect.value);
-
       if (!name) return;
 
-      pendingSkills.push({ name, level });
+      const li = document.createElement('li');
+      li.className = 'd-flex justify-content-between align-items-center border rounded px-2 py-1 mt-1';
+      li.dataset.skillName = name;
+      li.dataset.skillLevel = levelSelect.value;
+
+      const text = document.createElement('span');
+      text.textContent = `${name} — уровень ${levelSelect.value}`;
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-sm btn-outline-danger';
+      remove.textContent = '✕';
+      remove.addEventListener('click', () => li.remove());
+
+      li.append(text, remove);
+      skillsList.append(li);
       nameInput.value = '';
-      renderPendingSkills();
     });
+
+    membersBuilder.append(block);
   }
 
-  if (teamForm) {
-    teamForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('team-name');
-      team.name = input.value.trim();
-      saveTeam(team);
-      renderTeam(team);
-    });
-  }
+  addMemberBtn.addEventListener('click', addMemberBlock);
+  addMemberBlock();
 
-  if (memberForm) {
-    memberForm.addEventListener('submit', (e) => {
-      e.preventDefault();
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
 
-      const nameInput = document.getElementById('member-name');
-      const roleInput = document.getElementById('member-role');
+    const name = document.getElementById('team-name').value.trim();
+    const project = document.getElementById('team-project').value.trim();
+    const description = document.getElementById('team-description').value.trim();
 
-      const name = nameInput.value.trim();
-      const role = roleInput.value.trim();
+    if (!name || !project) return;
 
-      if (!name || !role || !pendingSkills.length) return;
+    const members = [];
+    membersBuilder.querySelectorAll('.border.rounded.p-3.mb-3').forEach((block) => {
+      const mName = block.querySelector('.member-name').value.trim();
+      const mRole = block.querySelector('.member-role').value.trim();
+      const skills = [];
 
-      team.members.push({
-        id: Date.now(),
-        name,
-        role,
-        skills: [...pendingSkills]
+      block.querySelectorAll('.skills-list li').forEach((li) => {
+        skills.push({
+          name: li.dataset.skillName,
+          level: Number(li.dataset.skillLevel)
+        });
       });
 
-      pendingSkills = [];
-      renderPendingSkills();
-
-      saveTeam(team);
-      renderTeam(team);
-      renderMembers(team);
-      memberForm.reset();
+      if (mName && mRole) {
+        members.push({
+          id: Date.now() + Math.random(),
+          name: mName,
+          role: mRole,
+          skills
+        });
+      }
     });
-  }
+
+    const teams = loadTeams();
+    const team = {
+      id: Date.now(),
+      name,
+      project,
+      description,
+      members
+    };
+    teams.push(team);
+    saveTeams(teams);
+    setActiveTeamId(team.id);
+    window.location.href = 'team.html';
+  });
 }
