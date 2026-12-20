@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
-  initTeam();
-  initTasks();
+  renderTeamsList();
+  initCreateTeam();
+  renderTeamPage();
+  initCreateTask();
 });
