@@ -4,24 +4,39 @@ function renderTeamPage() {
   const membersList = document.getElementById('members-list');
   const tasksList = document.getElementById('tasks-list');
 
+  if (!header) return;
+
   if (!team) {
-    if (header) header.textContent = 'Команда не выбрана. Вернитесь на главную.';
+    header.textContent = 'Команда не выбрана. Вернитесь на главную.';
     return;
   }
 
-  if (header) {
-    header.textContent = '';
-    const h = document.createElement('h1');
-    h.textContent = team.name;
+  /* --- Заголовок команды --- */
+  header.textContent = '';
 
-    const p = document.createElement('p');
-    p.textContent = `Проект: ${team.project}. ${team.description || ''}`;
+  const title = document.createElement('h1');
+  title.textContent = team.name;
 
-    header.append(h, p);
-  }
+  const project = document.createElement('p');
+  project.className = 'mb-1';
+  project.textContent = `Проект: ${team.project}`;
 
+  const desc = document.createElement('p');
+  desc.className = 'text-muted';
+  desc.textContent = team.description || '';
+
+  const editTeamBtn = document.createElement('button');
+  editTeamBtn.type = 'button';
+  editTeamBtn.className = 'btn btn-outline-primary btn-sm';
+  editTeamBtn.textContent = 'Редактировать команду';
+  editTeamBtn.addEventListener('click', openTeamEdit);
+
+  header.append(title, project, desc, editTeamBtn);
+
+  /* --- Участники --- */
   if (membersList) {
     membersList.textContent = '';
+
     team.members.forEach((member) => {
       const col = document.createElement('div');
       col.className = 'col-12 col-md-6';
@@ -29,33 +44,59 @@ function renderTeamPage() {
       const card = document.createElement('div');
       card.className = 'card p-3 h-100';
 
+      const headerRow = document.createElement('div');
+      headerRow.className = 'member-card__header';
+
       const name = document.createElement('h3');
-      name.className = 'h6';
+      name.className = 'h6 mb-0';
       name.textContent = `${member.name} — ${member.role}`;
 
+      const actions = document.createElement('div');
+      actions.className = 'member-card__actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-sm btn-outline-primary';
+      editBtn.textContent = '✎';
+      editBtn.title = 'Редактировать';
+      editBtn.addEventListener('click', () => openMemberEdit(member.id));
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn btn-sm btn-outline-danger';
+      removeBtn.textContent = '✕';
+      removeBtn.title = 'Удалить';
+      removeBtn.addEventListener('click', () => removeMember(member.id));
+
+      actions.append(editBtn, removeBtn);
+      headerRow.append(name, actions);
+
       const skills = document.createElement('div');
+      skills.className = 'mt-2';
       member.skills.forEach((skill) => {
         const badge = document.createElement('span');
-        badge.className = 'badge-soft me-1';
+        badge.className = 'badge-soft';
         badge.textContent = `${skill.name} (ур. ${skill.level})`;
         skills.append(badge);
       });
 
-      card.append(name, skills);
+      card.append(headerRow, skills);
       col.append(card);
       membersList.append(col);
     });
   }
 
+  /* --- Задачи --- */
   if (tasksList) {
     tasksList.textContent = '';
+
     const tasks = loadTasks().filter((t) => String(t.teamId) === String(team.id));
 
     if (!tasks.length) {
-      const p = document.createElement('p');
-      p.className = 'text-muted';
-      p.textContent = 'Задач пока нет.';
-      tasksList.append(p);
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'Задач пока нет. Создайте первую!';
+      tasksList.append(empty);
       return;
     }
 
@@ -66,19 +107,46 @@ function renderTeamPage() {
       const card = document.createElement('div');
       card.className = 'card p-3 h-100';
 
+      const headerRow = document.createElement('div');
+      headerRow.className = 'member-card__header';
+
       const title = document.createElement('h3');
-      title.className = 'h6';
+      title.className = 'h6 mb-0';
       title.textContent = task.title;
 
+      const actions = document.createElement('div');
+      actions.className = 'member-card__actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-sm btn-outline-primary';
+      editBtn.textContent = '✎';
+      editBtn.title = 'Редактировать';
+      editBtn.addEventListener('click', () => openTaskEdit(task.id));
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn btn-sm btn-outline-danger';
+      removeBtn.textContent = '✕';
+      removeBtn.title = 'Удалить';
+      removeBtn.addEventListener('click', () => removeTask(task.id));
+
+      actions.append(editBtn, removeBtn);
+      headerRow.append(title, actions);
+
       const meta = document.createElement('p');
-      meta.className = 'mb-1 text-muted';
+      meta.className = 'task-card__meta mb-1';
       meta.textContent = `Навыки: ${task.skills.join(', ')}. Дедлайн: ${task.deadline}.`;
 
       const who = document.createElement('p');
-      who.className = 'mb-0';
+      who.className = 'mb-1';
       who.textContent = `Исполнитель: ${task.assignedTo || 'не назначен'}`;
 
-      card.append(title, meta, who);
+      const status = document.createElement('span');
+      status.className = 'badge-soft';
+      status.textContent = task.status;
+
+      card.append(headerRow, meta, who, status);
       col.append(card);
       tasksList.append(col);
     });
@@ -184,4 +252,49 @@ function initCreateTask() {
     renderMatches(team, skills);
     form.reset();
   });
+}
+
+/* ===== Редактирование и удаление задач ===== */
+
+function openTaskEdit(taskId) {
+  const tasks = loadTasks();
+  const task = tasks.find((t) => String(t.id) === String(taskId));
+  if (!task) return;
+
+  const title = prompt('Название задачи', task.title);
+  if (title === null) return;
+
+  const description = prompt('Описание', task.description || '');
+  if (description === null) return;
+
+  const skillsText = prompt('Навыки через запятую', task.skills.join(', '));
+  if (skillsText === null) return;
+
+  const deadline = prompt('Дедлайн (YYYY-MM-DD)', task.deadline);
+  if (deadline === null) return;
+
+  const assignedTo = prompt('Исполнитель (оставьте пустым, если не назначен)', task.assignedTo || '');
+  if (assignedTo === null) return;
+
+  const status = prompt('Статус (new / assigned / done)', task.status);
+  if (status === null) return;
+
+  task.title = title.trim();
+  task.description = description.trim();
+  task.skills = skillsText
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  task.deadline = deadline.trim();
+  task.assignedTo = assignedTo.trim() || null;
+  task.status = status.trim() || 'new';
+
+  saveTasks(tasks);
+  renderTeamPage();
+}
+
+function removeTask(taskId) {
+  const tasks = loadTasks().filter((t) => String(t.id) !== String(taskId));
+  saveTasks(tasks);
+  renderTeamPage();
 }
