@@ -1,3 +1,30 @@
+let pendingSkills = [];
+
+function renderPendingSkills() {
+  const list = document.getElementById('pending-skills');
+  if (!list) return;
+  list.textContent = '';
+
+  pendingSkills.forEach((skill, index) => {
+    const li = document.createElement('li');
+
+    const text = document.createElement('span');
+    text.textContent = `${skill.name} — уровень ${skill.level}`;
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.classList.add('btn', 'btn--secondary');
+    remove.textContent = '✕';
+    remove.addEventListener('click', () => {
+      pendingSkills.splice(index, 1);
+      renderPendingSkills();
+    });
+
+    li.append(text, remove);
+    list.append(li);
+  });
+}
+
 function renderTeam(team) {
   const info = document.getElementById('team-info');
   if (!info) return;
@@ -36,7 +63,7 @@ function renderMembers(team) {
     member.skills.forEach((skill) => {
       const badge = document.createElement('span');
       badge.classList.add('badge');
-      badge.textContent = skill;
+      badge.textContent = `${skill.name} (ур. ${skill.level})`;
       li.append(badge);
     });
 
@@ -49,11 +76,28 @@ function initTeam() {
   const teamForm = document.getElementById('team-form');
   const memberForm = document.getElementById('member-form');
   const teamName = document.getElementById('team-name');
+  const addSkillBtn = document.getElementById('add-skill-btn');
 
   if (teamName) teamName.value = team.name;
 
   renderTeam(team);
   renderMembers(team);
+
+  if (addSkillBtn) {
+    addSkillBtn.addEventListener('click', () => {
+      const nameInput = document.getElementById('skill-name');
+      const levelSelect = document.getElementById('skill-level');
+
+      const name = nameInput.value.trim();
+      const level = Number(levelSelect.value);
+
+      if (!name) return;
+
+      pendingSkills.push({ name, level });
+      nameInput.value = '';
+      renderPendingSkills();
+    });
+  }
 
   if (teamForm) {
     teamForm.addEventListener('submit', (e) => {
@@ -68,25 +112,24 @@ function initTeam() {
   if (memberForm) {
     memberForm.addEventListener('submit', (e) => {
       e.preventDefault();
+
       const nameInput = document.getElementById('member-name');
       const roleInput = document.getElementById('member-role');
-      const skillsInput = document.getElementById('member-skills');
 
       const name = nameInput.value.trim();
       const role = roleInput.value.trim();
-      const skills = skillsInput.value
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
 
-      if (!name || !role || !skills.length) return;
+      if (!name || !role || !pendingSkills.length) return;
 
       team.members.push({
         id: Date.now(),
         name,
         role,
-        skills
+        skills: [...pendingSkills]
       });
+
+      pendingSkills = [];
+      renderPendingSkills();
 
       saveTeam(team);
       renderTeam(team);
