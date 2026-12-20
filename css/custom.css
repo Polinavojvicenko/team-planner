@@ -2,20 +2,31 @@
   --pink: #ff8fb8;
   --pink-dark: #e56a99;
   --pink-light: #ffe3ef;
+  --pink-soft: #fff5fa;
   --text: #3d2b35;
+  --muted: #9b7d8c;
   --border: #ffd6e6;
+  --success: #4bb26d;
+  --danger: #d9486e;
 }
 
 body {
-  background: #fff5fa;
+  background: var(--pink-soft);
   color: var(--text);
   font-family: "Segoe UI", system-ui, Arial, sans-serif;
+}
+
+.navbar {
+  background: #fff !important;
+  border-bottom: 2px solid var(--border);
 }
 
 .navbar-brand {
   font-weight: 700;
   color: var(--pink-dark) !important;
 }
+
+h1, h2, h3 { color: var(--pink-dark); }
 
 .btn-primary {
   background-color: var(--pink);
@@ -37,10 +48,21 @@ body {
   color: #fff;
 }
 
+.btn-outline-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
 .card {
   border: 2px solid var(--border);
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: 0 6px 0 var(--pink-light);
+  background: #fff;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  transition: transform 0.2s ease;
 }
 
 .badge-soft {
@@ -49,4 +71,40 @@ body {
   border-radius: 999px;
   padding: 2px 10px;
   font-size: 12px;
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+}
+
+.member-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.member-card__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.task-card__meta {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.empty-state {
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  background: #fff9fc;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
