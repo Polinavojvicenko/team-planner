@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Котопланер — планер ролей и задач</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <h1 class="logo">🐱 Котопланер</h1>
+      <nav class="nav">
+        <a href="#team" class="nav__link">Команда</a>
+        <a href="#members" class="nav__link">Участники</a>
+        <a href="#tasks" class="nav__link">Задачи</a>
+        <a href="#create" class="nav__link">Создать задачу</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="team" class="section">
+      <h2>Команда</h2>
+      <form id="team-form" class="form">
+        <label for="team-name">Название команды</label>
+        <input id="team-name" name="team-name" type="text" placeholder="Например, Мяу-разработчики">
+        <button type="submit" class="btn">Сохранить</button>
+      </form>
+      <p id="team-info" class="muted"></p>
+    </section>
+
+    <section id="members" class="section">
+      <h2>Участники</h2>
+      <form id="member-form" class="form">
+        <label for="member-name">Имя</label>
+        <input id="member-name" name="member-name" type="text" placeholder="Анна" required>
+
+        <label for="member-role">Роль</label>
+        <input id="member-role" name="member-role" type="text" placeholder="Разработчик" required>
+
+        <label for="member-skills">Навыки (через запятую)</label>
+        <input id="member-skills" name="member-skills" type="text" placeholder="HTML, CSS, JS" required>
+
+        <button type="submit" class="btn">Добавить участника</button>
+      </form>
+
+      <ul id="members-list" class="list"></ul>
+    </section>
+
+    <section id="tasks" class="section">
+      <h2>Задачи</h2>
+
+      <label for="task-filter">Фильтр по статусу</label>
+      <select id="task-filter">
+        <option value="all">Все</option>
+        <option value="new">Новые</option>
+        <option value="assigned">Назначенные</option>
+        <option value="done">Выполненные</option>
+      </select>
+
+      <ul id="tasks-list" class="list"></ul>
+    </section>
+
+    <section id="create" class="section">
+      <h2>Создать задачу</h2>
+
+      <form id="task-form" class="form">
+        <label for="task-title">Название</label>
+        <input id="task-title" name="task-title" type="text" required>
+
+        <label for="task-description">Описание</label>
+        <textarea id="task-description" name="task-description" rows="3"></textarea>
+
+        <label for="task-skills">Требуемые навыки (через запятую)</label>
+        <input id="task-skills" name="task-skills" type="text" placeholder="JS, React" required>
+
+        <label for="task-deadline">Дедлайн (до какой даты)</label>
+        <input id="task-deadline" name="task-deadline" type="date" required>
+
+        <button type="submit" class="btn">Создать задачу</button>
+      </form>
+
+      <div id="match-result" class="match-result"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Котопланер — учебный проект команды ЭФБО-12-25 🐾</p>
+    </div>
+  </footer>
+
+  <script src="js/storage.js"></script>
+  <script src="js/team.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
