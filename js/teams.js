@@ -18,7 +18,7 @@ function renderTeamsList() {
     col.className = 'col-12 col-md-6 col-lg-4';
 
     const card = document.createElement('div');
-    card.className = 'card h-100 p-3';
+    card.className = 'card h-100 p-3 d-flex flex-column';
 
     const title = document.createElement('h3');
     title.className = 'h5';
@@ -38,7 +38,17 @@ function renderTeamsList() {
     btn.textContent = 'Открыть';
     btn.addEventListener('click', () => setActiveTeamId(team.id));
 
-    card.append(title, project, desc, btn);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn btn-outline-danger btn-sm mt-2';
+    remove.textContent = 'Удалить команду';
+    remove.addEventListener('click', () => {
+      const teamsNow = loadTeams().filter((t) => t.id !== team.id);
+      saveTeams(teamsNow);
+      renderTeamsList();
+    });
+
+    card.append(title, project, desc, btn, remove);
     col.append(card);
     container.append(col);
   });
@@ -161,4 +171,86 @@ function initCreateTeam() {
     setActiveTeamId(team.id);
     window.location.href = 'team.html';
   });
+}
+
+/* ===== Редактирование команды и участников ===== */
+
+function openTeamEdit() {
+  const team = getActiveTeam();
+  if (!team) return;
+
+  const name = prompt('Название команды', team.name);
+  if (name === null) return;
+
+  const project = prompt('Проект', team.project);
+  if (project === null) return;
+
+  const description = prompt('Описание', team.description || '');
+  if (description === null) return;
+
+  const teams = loadTeams();
+  const target = teams.find((t) => String(t.id) === String(team.id));
+  if (!target) return;
+
+  target.name = name.trim();
+  target.project = project.trim();
+  target.description = description.trim();
+  saveTeams(teams);
+  renderTeamPage();
+}
+
+function openMemberEdit(memberId) {
+  const team = getActiveTeam();
+  if (!team) return;
+
+  const member = team.members.find((m) => String(m.id) === String(memberId));
+  if (!member) return;
+
+  const name = prompt('Имя участника', member.name);
+  if (name === null) return;
+
+  const role = prompt('Роль', member.role);
+  if (role === null) return;
+
+  const skillsText = prompt(
+    'Навыки через запятую с уровнем (например: JS:4, HTML:3)',
+    member.skills.map((s) => `${s.name}:${s.level}`).join(', ')
+  );
+  if (skillsText === null) return;
+
+  const skills = skillsText
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const [skillName, levelRaw] = part.split(':').map((x) => x.trim());
+      return { name: skillName, level: Number(levelRaw) || 3 };
+    });
+
+  const teams = loadTeams();
+  const targetTeam = teams.find((t) => String(t.id) === String(team.id));
+  if (!targetTeam) return;
+
+  const targetMember = targetTeam.members.find((m) => String(m.id) === String(memberId));
+  if (!targetMember) return;
+
+  targetMember.name = name.trim();
+  targetMember.role = role.trim();
+  targetMember.skills = skills;
+
+  saveTeams(teams);
+  renderTeamPage();
+}
+
+function removeMember(memberId) {
+  const team = getActiveTeam();
+  if (!team) return;
+
+  const teams = loadTeams();
+  const targetTeam = teams.find((t) => String(t.id) === String(team.id));
+  if (!targetTeam) return;
+
+  targetTeam.members = targetTeam.members.filter((m) => String(m.id) !== String(memberId));
+  saveTeams(teams);
+  renderTeamPage();
 }
