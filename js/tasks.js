@@ -40,7 +40,7 @@ function renderTasks() {
 function findMatches(team, skills) {
   return team.members.filter((member) =>
     skills.some((skill) =>
-      member.skills.some((s) => s.toLowerCase() === skill.toLowerCase())
+      member.skills.some((s) => s.name.toLowerCase() === skill.toLowerCase())
     )
   );
 }
@@ -60,7 +60,7 @@ function renderMatches(team, skills) {
   }
 
   const title = document.createElement('p');
-  title.textContent = `Подходящие участники:`;
+  title.textContent = 'Подходящие участники:';
   container.append(title);
 
   const ul = document.createElement('ul');
